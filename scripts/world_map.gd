@@ -58,8 +58,8 @@ func _project_ring(ring: Array) -> PackedVector2Array:
 
 func _gui_input(event: InputEvent) -> void:
     if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-        var lon := event.position.x / maxf(size.x, 1.0) * 360.0 - 180.0
-        var lat := 90.0 - event.position.y / maxf(size.y, 1.0) * 180.0
+        var lon: float = event.position.x / maxf(size.x, 1.0) * 360.0 - 180.0
+        var lat: float = 90.0 - event.position.y / maxf(size.y, 1.0) * 180.0
         var found := _find_country(lon, lat)
         if not found.is_empty():
             country_clicked.emit(found)
