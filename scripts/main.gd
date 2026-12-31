@@ -8,6 +8,13 @@ const TEXT := Color("#f3f0e8")
 var treasury := 125000
 var day := 1
 var selected_country := "ایران"
+var relations := 35
+var buildings: Array[String] = []
+var news_items: Array[String] = [
+    "بازارهای جهانی در انتظار تصمیم‌های اقتصادی تازه هستند.",
+    "چند کشور برای گسترش همکاری‌های تجاری گفت‌وگو می‌کنند.",
+    "گزارش تازه‌ای از وضعیت انرژی و زیرساخت جهان منتشر شد."
+]
 var countries := [
     {"name":"ایران", "capital":"تهران", "area":"۱٬۶۴۸٬۱۹۵ کیلومتر مربع", "leader":"نیازمند تعیین تاریخ شروع"},
     {"name":"عراق", "capital":"بغداد", "area":"۴۳۸٬۳۱۷ کیلومتر مربع", "leader":"نیازمند تعیین تاریخ شروع"},
@@ -115,7 +122,7 @@ func _build_ui() -> void:
     map_title.add_theme_color_override("font_color", ACCENT)
     map_col.add_child(map_title)
     var map_note := Label.new()
-    map_note.text = "این نقشه در این نسخه فقط یک صفحه نمایشی است؛ مرزهای جغرافیایی دقیق هنوز اضافه نشده‌اند."
+    map_note.text = "نقشه جغرافیایی دقیق و مرزهای واقعی در نسخه بعدی اضافه می‌شوند."
     map_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     map_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     map_col.add_child(map_note)
@@ -132,11 +139,11 @@ func _build_ui() -> void:
     actions.add_theme_constant_override("h_separation", 8)
     actions.add_theme_constant_override("v_separation", 8)
     center.add_child(actions)
-    for name in ["دیپلماسی", "ساختمان‌ها", "رسانه جهان", "نیروها"]:
+    for section in ["دیپلماسی", "ساختمان‌ها", "رسانه جهان", "نیروها"]:
         var b := Button.new()
-        b.text = name
+        b.text = section
         b.custom_minimum_size = Vector2(130, 44)
-        b.pressed.connect(_show_notice.bind(name))
+        b.pressed.connect(_show_notice.bind(section))
         actions.add_child(b)
 
 func _style(color: Color, radius: int) -> StyleBoxFlat:
@@ -159,13 +166,21 @@ func _on_country_selected(index: int) -> void:
 func _show_country() -> void:
     for c in countries:
         if c.name == selected_country:
-            info_label.text = "کشور: %s\nپایتخت: %s\nمساحت: %s\nرهبر: %s\n\nاطلاعات اقتصادی و نظامی کامل در نسخه‌های بعدی افزوده می‌شود." % [c.name, c.capital, c.area, c.leader]
+            info_label.text = "کشور: %s\nپایتخت: %s\nمساحت: %s\nرهبر: %s\n\nروابط دیپلماتیک: %s از ۱۰۰\nساختمان‌های ساخته‌شده: %s" % [c.name, c.capital, c.area, c.leader, _persian_number(relations), _persian_number(buildings.size())]
             return
 
 func _next_day() -> void:
     day += 1
     treasury += 2500
     day_label.text = "روز %s" % _persian_number(day)
+    _update_treasury()
+    if day % 3 == 0:
+        news_items.push_front("روز %s: خزانه کشور درآمد روزانه دریافت کرد." % _persian_number(day))
+        if news_items.size() > 8:
+            news_items.pop_back()
+    _show_country()
+
+func _update_treasury() -> void:
     treasury_label.text = "خزانه: %s" % _persian_number(treasury)
 
 func _persian_number(value: int) -> String:
@@ -178,9 +193,89 @@ func _persian_number(value: int) -> String:
             out += ch
     return out
 
+func _open_window(section: String) -> VBoxContainer:
+    var window := Window.new()
+    window.title = section
+    window.size = Vector2i(440, 460)
+    window.transient = true
+    window.exclusive = true
+    add_child(window)
+    var panel := VBoxContainer.new()
+    panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    panel.add_theme_constant_override("separation", 12)
+    window.add_child(panel)
+    window.popup_centered()
+    return panel
+
 func _show_notice(section: String) -> void:
+    var panel := _open_window(section)
+    if section == "دیپلماسی":
+        var summary := Label.new()
+        summary.text = "روابط با کشور انتخابی: %s از ۱۰۰\nکشور هدف: %s" % [_persian_number(relations), selected_country]
+        panel.add_child(summary)
+        var improve := Button.new()
+        improve.text = "گفت‌وگوی دیپلماتیک (+۱۰)"
+        improve.pressed.connect(_change_relations.bind(10))
+        panel.add_child(improve)
+        var trade := Button.new()
+        trade.text = "پیشنهاد توافق تجاری (هزینه ۵۰۰۰)"
+        trade.pressed.connect(_trade_agreement)
+        panel.add_child(trade)
+        var sanction := Button.new()
+        sanction.text = "کاهش روابط دیپلماتیک (-۱۰)"
+        sanction.pressed.connect(_change_relations.bind(-10))
+        panel.add_child(sanction)
+    elif section == "ساختمان‌ها":
+        var intro := Label.new()
+        intro.text = "با ساخت زیرساخت، درآمد و ظرفیت کشور را افزایش بده."
+        panel.add_child(intro)
+        for item in [{"name":"نیروگاه", "cost":18000},{"name":"پالایشگاه نفت", "cost":25000},{"name":"کارخانه", "cost":22000},{"name":"فرودگاه", "cost":30000},{"name":"پادگان", "cost":20000}]:
+            var b := Button.new()
+            b.text = "%s — هزینه: %s" % [item.name, _persian_number(item.cost)]
+            b.pressed.connect(_buy_building.bind(item.name, item.cost))
+            panel.add_child(b)
+        var list := Label.new()
+        list.text = "ساختمان‌های فعلی: " + (", ".join(buildings) if not buildings.is_empty() else "هنوز ساختمانی ساخته نشده")
+        list.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+        panel.add_child(list)
+    elif section == "رسانه جهان":
+        for item in news_items:
+            var article := Label.new()
+            article.text = "• " + item
+            article.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+            panel.add_child(article)
+    else:
+        var status := Label.new()
+        status.text = "وضعیت کلی کشور\nثبات داخلی: ۷۲ از ۱۰۰\nآمادگی ملی: ۶۰ از ۱۰۰\nاین بخش فقط شاخص‌های کلی و غیرعملیاتی را نمایش می‌دهد."
+        status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+        panel.add_child(status)
+
+func _change_relations(amount: int) -> void:
+    relations = clampi(relations + amount, 0, 100)
+    _show_country()
+
+func _trade_agreement() -> void:
+    if treasury < 5000:
+        _show_message("خزانه برای پیشنهاد توافق تجاری کافی نیست.")
+        return
+    treasury -= 5000
+    relations = clampi(relations + 15, 0, 100)
+    _update_treasury()
+    _show_country()
+    news_items.push_front("توافق تجاری با %s پیشنهاد شد." % selected_country)
+
+func _buy_building(name: String, cost: int) -> void:
+    if treasury < cost:
+        _show_message("موجودی خزانه برای ساخت این زیرساخت کافی نیست.")
+        return
+    treasury -= cost
+    buildings.append(name)
+    _update_treasury()
+    _show_country()
+    news_items.push_front("ساخت «%s» در %s آغاز شد." % [name, selected_country])
+
+func _show_message(message: String) -> void:
     var dialog := AcceptDialog.new()
-    dialog.title = section
-    dialog.dialog_text = "بخش «%s» در نمونه اولیه قرار دارد و هنوز کامل پیاده‌سازی نشده است." % section
+    dialog.dialog_text = message
     add_child(dialog)
     dialog.popup_centered()
