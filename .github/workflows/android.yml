@@ -30,6 +30,12 @@ jobs:
           mkdir -p /tmp/godot-templates
           unzip -q /tmp/godot-templates.tpz -d /tmp/godot-templates
           cp /tmp/godot-templates/templates/* "$HOME/.local/share/godot/export_templates/4.3.stable/"
+          printf "4.3.stable\\n" > "$HOME/.local/share/godot/export_templates/4.3.stable/version.txt"
+          echo "Installed Godot Android templates:"
+          ls -lah "$HOME/.local/share/godot/export_templates/4.3.stable/"
+          test -s "$HOME/.local/share/godot/export_templates/4.3.stable/android_debug.apk"
+          test -s "$HOME/.local/share/godot/export_templates/4.3.stable/android_release.apk"
+          test -s "$HOME/.local/share/godot/export_templates/4.3.stable/android_source.zip"
           java -version
           test -d "${JAVA_HOME:-/usr/lib/jvm/java-17-openjdk-amd64}"
           keytool -genkeypair -v -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey -keypass android -dname "CN=Android Debug,O=Android,C=US" -keyalg RSA -keysize 2048 -validity 10000
@@ -52,6 +58,9 @@ jobs:
         run: |
           set -o pipefail
           mkdir -p build
+          echo "Android SDK: $ANDROID_HOME"
+          echo "Java SDK: ${JAVA_HOME:-/usr/lib/jvm/java-17-openjdk-amd64}"
+          ls -lah "$ANDROID_HOME/platform-tools/adb" "$ANDROID_HOME/build-tools/34.0.0" "$ANDROID_HOME/platforms/android-34"
           godot --headless --verbose --path . --export-debug "Android" build/WORLD_EMPIRE-debug.apk 2>&1 | tee build/export.log
           test -s build/WORLD_EMPIRE-debug.apk
 
