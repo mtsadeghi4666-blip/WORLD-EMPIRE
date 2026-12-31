@@ -25,6 +25,7 @@ var treasury_label: Label
 var day_label: Label
 var screen_root: Control
 var world_map_control: Control
+var media_drawer_open := false
 
 var country_data := {
     "Iran":{"fa":"ایران","capital":"تهران","area":"۱٬۶۴۸٬۱۹۵ کیلومتر مربع","leader":"نیازمند تعیین تاریخ شروع"},
@@ -385,7 +386,7 @@ func _build_game_screen() -> void:
     map.offset_left = 4
     map.offset_right = -4
     map.offset_top = 4
-    map.offset_bottom = -116
+    map.offset_bottom = -154
     map.custom_minimum_size = Vector2(360, 420)
     map.country_clicked.connect(_on_map_country_clicked)
     root.add_child(map)
@@ -398,7 +399,7 @@ func _build_game_screen() -> void:
     dock_panel.anchor_bottom = 1
     dock_panel.offset_left = 5
     dock_panel.offset_right = -5
-    dock_panel.offset_top = -112
+    dock_panel.offset_top = -150
     dock_panel.offset_bottom = -5
     dock_panel.add_theme_stylebox_override("panel", _style(PANEL, 14))
     root.add_child(dock_panel)
@@ -450,13 +451,13 @@ func _build_game_screen() -> void:
 
     var drawer := PanelContainer.new()
     drawer.name = "MediaDrawer"
-    drawer.visible = false
+    drawer.visible = true
     drawer.anchor_left = 1
     drawer.anchor_right = 1
     drawer.anchor_top = 0
     drawer.anchor_bottom = 0
-    drawer.offset_left = -190
-    drawer.offset_right = -4
+    drawer.offset_left = 4
+    drawer.offset_right = 190
     drawer.offset_top = 56
     drawer.offset_bottom = 220
     drawer.add_theme_stylebox_override("panel", _style(PANEL, 16))
@@ -478,7 +479,15 @@ func _build_game_screen() -> void:
 func _toggle_media_drawer() -> void:
     var drawer := screen_root.find_child("MediaDrawer", true, false)
     if drawer is Control:
-        drawer.visible = not drawer.visible
+        media_drawer_open = not media_drawer_open
+        var tween := create_tween()
+        tween.set_parallel(true)
+        if media_drawer_open:
+            tween.tween_property(drawer, "offset_left", -190.0, 0.22)
+            tween.tween_property(drawer, "offset_right", -4.0, 0.22)
+        else:
+            tween.tween_property(drawer, "offset_left", 4.0, 0.22)
+            tween.tween_property(drawer, "offset_right", 190.0, 0.22)
 
 func _show_news() -> void:
     var panel := _open_window("اخبار جهان")
