@@ -367,6 +367,10 @@ func _build_game_screen() -> void:
     header_row.add_child(day_label)
     treasury_label = Label.new()
     header_row.add_child(treasury_label)
+    var media_toggle := Button.new()
+    media_toggle.text = "رسانه ▾"
+    media_toggle.pressed.connect(_toggle_media_drawer)
+    header_row.add_child(media_toggle)
     var next_btn := Button.new()
     next_btn.text = "پایان روز"
     next_btn.pressed.connect(_next_day)
@@ -404,13 +408,60 @@ func _build_game_screen() -> void:
     var dock := HBoxContainer.new()
     dock.add_theme_constant_override("separation", 7)
     dock_scroll.add_child(dock)
-    var sections := ["ساخت‌وساز", "ارتش", "اقتصاد", "دیپلماسی", "رسانه جهان", "وضعیت کشور"]
+    var sections := ["ساخت‌وساز", "ارتش", "اقتصاد", "دیپلماسی", "وضعیت کشور"]
     for section in sections:
         var b := Button.new()
         b.text = section
         b.custom_minimum_size = Vector2(112, 48)
         b.pressed.connect(_show_section.bind(section))
         dock.add_child(b)
+
+    var drawer := PanelContainer.new()
+    drawer.name = "MediaDrawer"
+    drawer.visible = false
+    drawer.anchor_left = 0.53
+    drawer.anchor_right = 1.0
+    drawer.anchor_top = 0.12
+    drawer.anchor_bottom = 0.72
+    drawer.offset_left = 0
+    drawer.offset_right = -8
+    drawer.offset_top = 0
+    drawer.offset_bottom = 0
+    drawer.add_theme_stylebox_override("panel", _style(PANEL, 16))
+    screen_root.add_child(drawer)
+    var drawer_col := VBoxContainer.new()
+    drawer_col.add_theme_constant_override("separation", 10)
+    drawer.add_child(drawer_col)
+    var drawer_title := Label.new()
+    drawer_title.text = "رسانه جهان"
+    drawer_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    drawer_title.add_theme_color_override("font_color", ACCENT)
+    drawer_col.add_child(drawer_title)
+    var news_button := Button.new()
+    news_button.text = "اخبار"
+    news_button.custom_minimum_size.y = 48
+    news_button.pressed.connect(_show_news)
+    drawer_col.add_child(news_button)
+
+func _toggle_media_drawer() -> void:
+    var drawer := screen_root.find_child("MediaDrawer", true, false)
+    if drawer is Control:
+        drawer.visible = not drawer.visible
+
+func _show_news() -> void:
+    var panel := _open_window("اخبار جهان")
+    var scroll := ScrollContainer.new()
+    scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+    panel.add_child(scroll)
+    var list := VBoxContainer.new()
+    list.add_theme_constant_override("separation", 10)
+    scroll.add_child(list)
+    for item in news_items:
+        var article := Label.new()
+        article.text = "• " + item
+        article.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+        article.custom_minimum_size.x = 340
+        list.add_child(article)
 
 func _update_selected_country_hint() -> void:
     var hint := screen_root.find_child("SelectedCountryHint", true, false)
@@ -499,12 +550,6 @@ func _show_section(section: String) -> void:
             {"name":"بندر بازرگانی", "cost":24000},
             {"name":"مرکز مالی", "cost":26000}
         ])
-    elif section == "رسانه جهان":
-        for item in news_items:
-            var article := Label.new()
-            article.text = "• " + item
-            article.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-            panel.add_child(article)
     else:
         var status := Label.new()
         status.text = "ثبات داخلی: ۷۲ از ۱۰۰\nآمادگی ملی: ۶۰ از ۱۰۰\nساختمان‌های ثبت‌شده: %s" % _persian_number(buildings.size())
