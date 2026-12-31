@@ -40,7 +40,32 @@ var country_data := {
 func _ready() -> void:
     get_tree().root.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
     _load_country_names()
+    _load_game_state()
     _build_menu()
+
+func _load_game_state() -> void:
+    var config := ConfigFile.new()
+    if config.load("user://world_empire_save.cfg") != OK:
+        return
+    treasury = int(config.get_value("game", "treasury", treasury))
+    day = int(config.get_value("game", "day", day))
+    relations = int(config.get_value("game", "relations", relations))
+    selected_country = str(config.get_value("game", "selected_country", selected_country))
+    selected_country_fa = _country_display(selected_country)
+    var saved_buildings = config.get_value("game", "buildings", [])
+    buildings.clear()
+    if saved_buildings is Array:
+        for building in saved_buildings:
+            buildings.append(str(building))
+
+func _save_game_state() -> void:
+    var config := ConfigFile.new()
+    config.set_value("game", "treasury", treasury)
+    config.set_value("game", "day", day)
+    config.set_value("game", "relations", relations)
+    config.set_value("game", "selected_country", selected_country)
+    config.set_value("game", "buildings", buildings)
+    config.save("user://world_empire_save.cfg")
 
 func _load_country_names() -> void:
     var file := FileAccess.open("res://data/countries-110m.geojson", FileAccess.READ)
@@ -531,7 +556,7 @@ func _next_day() -> void:
         if news_items.size() > 8:
             news_items.pop_back()
     _refresh_header()
-    _show_country_profile()
+    _save_game_state()
 
 func _persian_number(value: int) -> String:
     var out := ""
@@ -619,7 +644,7 @@ func _add_building_group(panel: VBoxContainer, heading: String, items: Array) ->
 
 func _change_relations(amount: int) -> void:
     relations = clampi(relations + amount, 0, 100)
-    _show_country_profile()
+    _save_game_state()
 
 func _trade_agreement() -> void:
     if treasury < 5000:
@@ -630,6 +655,7 @@ func _trade_agreement() -> void:
     _refresh_header()
     _show_country_profile()
     news_items.push_front("توافق تجاری با %s پیشنهاد شد." % selected_country_fa)
+    _save_game_state()
 
 func _buy_building(building_name: String, cost: int) -> void:
     if treasury < cost:
@@ -640,6 +666,7 @@ func _buy_building(building_name: String, cost: int) -> void:
     _refresh_header()
     _show_country_profile()
     news_items.push_front("ساخت «%s» در %s آغاز شد." % [building_name, selected_country_fa])
+    _save_game_state()
 
 func _show_message(message: String) -> void:
     var dialog := AcceptDialog.new()
