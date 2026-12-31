@@ -8,6 +8,7 @@ on:
 jobs:
   export-android:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     container:
       image: barichello/godot-ci:4.3
     steps:
@@ -15,6 +16,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Prepare Android export environment
+        timeout-minutes: 12
         run: |
           set -eux
           apt-get update
