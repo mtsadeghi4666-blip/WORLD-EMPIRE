@@ -4,6 +4,11 @@ signal country_clicked(country_name: String)
 
 const MAP_FILE := "res://data/countries-110m.geojson"
 var features: Array = []
+var selected_country := ""
+
+func set_selected_country(country_name: String) -> void:
+    selected_country = country_name
+    queue_redraw()
 
 func _ready() -> void:
     mouse_filter = Control.MOUSE_FILTER_STOP
@@ -39,11 +44,13 @@ func _draw() -> void:
             var points := _project_ring(polygon[0])
             if points.size() >= 3:
                 var country_name: String = str(feature.get("properties", {}).get("name", ""))
-                var fill := Color("#d9ad52")
+                var is_selected := country_name == selected_country
+                var fill := Color("#d9ad52") if is_selected else Color("#38566a")
                 draw_colored_polygon(points, fill)
                 var outline := points.duplicate()
                 outline.append(points[0])
-                draw_polyline(outline, Color("#0b1420"), 1.15, true)
+                var edge := Color("#f0c66f") if is_selected else Color("#0b1420")
+                draw_polyline(outline, edge, 1.5 if is_selected else 1.0, true)
 
 func _project_ring(ring: Array) -> PackedVector2Array:
     var points := PackedVector2Array()
