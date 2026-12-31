@@ -136,10 +136,10 @@ func _build_menu() -> void:
     gallery.add_theme_constant_override("v_separation", 9)
     layout.add_child(gallery)
     var scenes := [
-        ["نقشه جهان", "مرزها و کشورها", "🌍"],
-        ["شهرهای بزرگ", "توسعه و مدیریت", "🏙"],
-        ["اقتصاد جهانی", "انرژی و تجارت", "⚡"],
-        ["دیپلماسی", "روابط میان کشورها", "🤝"]
+        ["نقشه جهان", "مرزها و کشورها", "◉"],
+        ["شهرهای بزرگ", "توسعه و مدیریت", "▦"],
+        ["اقتصاد جهانی", "انرژی و تجارت", "◆"],
+        ["دیپلماسی", "روابط میان کشورها", "◎"]
     ]
     for item in scenes:
         var tile := PanelContainer.new()
@@ -274,7 +274,52 @@ func _show_country_selection() -> void:
 func _country_display(country_name: String) -> String:
     if country_data.has(country_name):
         return str(country_data[country_name].get("fa", country_name))
-    return country_name
+    var translated := {
+        "Afghanistan":"افغانستان", "Albania":"آلبانی", "Algeria":"الجزایر",
+        "Angola":"آنگولا", "Argentina":"آرژانتین", "Armenia":"ارمنستان",
+        "Australia":"استرالیا", "Austria":"اتریش", "Azerbaijan":"جمهوری آذربایجان",
+        "Bahrain":"بحرین", "Bangladesh":"بنگلادش", "Belarus":"بلاروس",
+        "Belgium":"بلژیک", "Bolivia":"بولیوی", "Brazil":"برزیل",
+        "Bulgaria":"بلغارستان", "Cambodia":"کامبوج", "Cameroon":"کامرون",
+        "Canada":"کانادا", "Chile":"شیلی", "Colombia":"کلمبیا",
+        "Croatia":"کرواسی", "Cuba":"کوبا", "Cyprus":"قبرس",
+        "Czechia":"جمهوری چک", "Denmark":"دانمارک", "Ecuador":"اکوادور",
+        "Egypt":"مصر", "Ethiopia":"اتیوپی", "Finland":"فنلاند",
+        "Greece":"یونان", "Hungary":"مجارستان", "Iceland":"ایسلند",
+        "India":"هند", "Indonesia":"اندونزی", "Ireland":"ایرلند",
+        "Israel":"اسرائیل", "Italy":"ایتالیا", "Japan":"ژاپن",
+        "Jordan":"اردن", "Kazakhstan":"قزاقستان", "Kenya":"کنیا",
+        "Kuwait":"کویت", "Lebanon":"لبنان", "Libya":"لیبی",
+        "Malaysia":"مالزی", "Mexico":"مکزیک", "Morocco":"مراکش",
+        "Nepal":"نپال", "Netherlands":"هلند", "New Zealand":"نیوزیلند",
+        "Nigeria":"نیجریه", "North Korea":"کره شمالی", "Norway":"نروژ",
+        "Oman":"عمان", "Pakistan":"پاکستان", "Peru":"پرو",
+        "Philippines":"فیلیپین", "Poland":"لهستان", "Portugal":"پرتغال",
+        "Qatar":"قطر", "Romania":"رومانی", "Saudi Arabia":"عربستان سعودی",
+        "Serbia":"صربستان", "Singapore":"سنگاپور", "Somalia":"سومالی",
+        "South Africa":"آفریقای جنوبی", "South Korea":"کره جنوبی",
+        "Spain":"اسپانیا", "Sri Lanka":"سری‌لانکا", "Sudan":"سودان",
+        "Sweden":"سوئد", "Switzerland":"سوئیس", "Syria":"سوریه",
+        "Thailand":"تایلند", "Tunisia":"تونس", "Turkmenistan":"ترکمنستان",
+        "Ukraine":"اوکراین", "United Arab Emirates":"امارات متحده عربی",
+        "United Kingdom":"بریتانیا", "Uzbekistan":"ازبکستان",
+        "Venezuela":"ونزوئلا", "Vietnam":"ویتنام", "Yemen":"یمن",
+        "Zimbabwe":"زیمبابوه", "United Republic of Tanzania":"تانزانیا",
+        "Democratic Republic of the Congo":"جمهوری دموکراتیک کنگو",
+        "Côte d'Ivoire":"ساحل عاج", "Bosnia and Herzegovina":"بوسنی و هرزگوین",
+        "North Macedonia":"مقدونیه شمالی", "Myanmar":"میانمار",
+        "Laos":"لائوس", "Mongolia":"مغولستان", "Uruguay":"اروگوئه",
+        "Paraguay":"پاراگوئه", "Panama":"پاناما", "Costa Rica":"کاستاریکا",
+        "Dominican Republic":"جمهوری دومینیکن", "Honduras":"هندوراس",
+        "Guatemala":"گواتمالا", "El Salvador":"السالوادور", "Nicaragua":"نیکاراگوئه",
+        "Ghana":"غنا", "Senegal":"سنگال", "Mali":"مالی", "Niger":"نیجر",
+        "Chad":"چاد", "Uganda":"اوگاندا", "Rwanda":"رواندا",
+        "Madagascar":"ماداگاسکار", "Mozambique":"موزامبیک", "Namibia":"نامیبیا",
+        "Botswana":"بوتسوانا", "Zambia":"زامبیا", "Malawi":"مالاوی",
+        "Georgia":"گرجستان", "Kyrgyzstan":"قرقیزستان", "Tajikistan":"تاجیکستان",
+        "Brunei":"برونئی", "Timor-Leste":"تیمور شرقی", "Papua New Guinea":"پاپوآ گینه نو"
+    }
+    return str(translated.get(country_name, country_name))
 
 func _on_country_selected(index: int) -> void:
     if index >= 0 and index < all_country_names.size():
