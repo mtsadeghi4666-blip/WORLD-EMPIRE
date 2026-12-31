@@ -317,7 +317,26 @@ func _country_display(country_name: String) -> String:
         "Madagascar":"ماداگاسکار", "Mozambique":"موزامبیک", "Namibia":"نامیبیا",
         "Botswana":"بوتسوانا", "Zambia":"زامبیا", "Malawi":"مالاوی",
         "Georgia":"گرجستان", "Kyrgyzstan":"قرقیزستان", "Tajikistan":"تاجیکستان",
-        "Brunei":"برونئی", "Timor-Leste":"تیمور شرقی", "Papua New Guinea":"پاپوآ گینه نو"
+        "Brunei":"برونئی", "Timor-Leste":"تیمور شرقی", "Papua New Guinea":"پاپوآ گینه نو",
+        "Antarctica":"جنوبگان", "Belize":"بلیز", "Benin":"بنین", "Bhutan":"بوتان",
+        "Burkina Faso":"بورکینافاسو", "Burundi":"بوروندی", "Central African Republic":"جمهوری آفریقای مرکزی",
+        "Djibouti":"جیبوتی", "East Timor":"تیمور شرقی", "Equatorial Guinea":"گینه استوایی",
+        "Eritrea":"اریتره", "Estonia":"استونی", "Falkland Islands":"جزایر فالکلند",
+        "French Southern and Antarctic Lands":"سرزمین‌های جنوبی و جنوبگانی فرانسه",
+        "Gabon":"گابن", "Gambia":"گامبیا", "Greenland":"گرینلند", "Guinea":"گینه",
+        "Guinea-Bissau":"گینه بیسائو", "Guyana":"گویان", "Haiti":"هائیتی",
+        "Ivory Coast":"ساحل عاج", "Jamaica":"جامائیکا", "Kosovo":"کوزوو",
+        "Latvia":"لتونی", "Lesotho":"لسوتو", "Liberia":"لیبریا", "Lithuania":"لیتوانی",
+        "Luxembourg":"لوکزامبورگ", "Mauritania":"موریتانی", "Moldova":"مولداوی",
+        "Montenegro":"مونته‌نگرو", "New Caledonia":"کالدونیای جدید",
+        "Palestine":"فلسطین", "Puerto Rico":"پورتوریکو", "Republic of Serbia":"صربستان",
+        "Republic of the Congo":"جمهوری کنگو", "Sierra Leone":"سیرالئون",
+        "Slovakia":"اسلواکی", "Slovenia":"اسلوونی", "Solomon Islands":"جزایر سلیمان",
+        "Somaliland":"سومالی‌لند", "South Sudan":"سودان جنوبی", "Suriname":"سورینام",
+        "Taiwan":"تایوان", "The Bahamas":"باهاما", "Togo":"توگو",
+        "Trinidad and Tobago":"ترینیداد و توباگو", "Vanuatu":"وانواتو",
+        "Western Sahara":"صحرای غربی", "eSwatini":"اسواتینی",
+        "Northern Cyprus":"قبرس شمالی"
     }
     return str(translated.get(country_name, country_name))
 
