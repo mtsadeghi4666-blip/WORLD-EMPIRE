@@ -1,8 +1,9 @@
 extends Control
 
-const PANEL := Color("#1b2a38")
-const ACCENT := Color("#d6ad55")
+const PANEL := Color("#172536")
+const ACCENT := Color("#d9ad52")
 const TEXT := Color("#f3f0e8")
+const BACKGROUND := Color("#0b1420")
 const MAP_SCRIPT = preload("res://scripts/world_map.gd")
 
 var treasury := 125000
@@ -84,40 +85,94 @@ func _make_button(caption: String, callback: Callable, min_height: int = 48) -> 
 func _build_menu() -> void:
     _clear_screen()
     var bg := ColorRect.new()
-    bg.color = Color("#101923")
+    bg.color = BACKGROUND
     bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     screen_root.add_child(bg)
-    var center := CenterContainer.new()
-    center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-    screen_root.add_child(center)
-    var panel := PanelContainer.new()
-    panel.custom_minimum_size = Vector2(330, 0)
-    panel.add_theme_stylebox_override("panel", _style(PANEL, 20))
-    center.add_child(panel)
-    var col := VBoxContainer.new()
-    col.add_theme_constant_override("separation", 14)
-    panel.add_child(col)
+
+    var layout := VBoxContainer.new()
+    layout.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    layout.add_theme_constant_override("separation", 10)
+    layout.add_theme_constant_override("margin_left", 22)
+    layout.add_theme_constant_override("margin_right", 22)
+    layout.add_theme_constant_override("margin_top", 22)
+    layout.add_theme_constant_override("margin_bottom", 18)
+    screen_root.add_child(layout)
 
     var title := Label.new()
     title.text = "WORLD EMPIRE"
     title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-    title.add_theme_font_size_override("font_size", 30)
+    title.add_theme_font_size_override("font_size", 34)
     title.add_theme_color_override("font_color", ACCENT)
-    col.add_child(title)
+    layout.add_child(title)
     var subtitle := Label.new()
-    subtitle.text = "امپراتوری جهان"
+    subtitle.text = "امپراتوری جهان  •  سرنوشت کشورها در دستان تو"
     subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-    subtitle.add_theme_font_size_override("font_size", 21)
-    col.add_child(subtitle)
-    col.add_child(_make_button("شروع بازی", _show_country_selection, 56))
-    col.add_child(_make_button("تنظیمات", _show_settings))
-    col.add_child(_make_button("زبان: فارسی", _show_language))
-    col.add_child(_make_button("درباره ما", _show_about))
+    subtitle.add_theme_color_override("font_color", TEXT)
+    layout.add_child(subtitle)
+
+    var gallery := GridContainer.new()
+    gallery.columns = 2
+    gallery.size_flags_vertical = Control.SIZE_EXPAND_FILL
+    gallery.add_theme_constant_override("h_separation", 9)
+    gallery.add_theme_constant_override("v_separation", 9)
+    layout.add_child(gallery)
+    var scenes := [
+        ["نقشه جهان", "مرزها و کشورها", "🌍"],
+        ["شهرهای بزرگ", "توسعه و مدیریت", "🏙"],
+        ["اقتصاد جهانی", "انرژی و تجارت", "⚡"],
+        ["دیپلماسی", "روابط میان کشورها", "🤝"]
+    ]
+    for item in scenes:
+        var tile := PanelContainer.new()
+        tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+        tile.size_flags_vertical = Control.SIZE_EXPAND_FILL
+        tile.add_theme_stylebox_override("panel", _style(PANEL, 18))
+        gallery.add_child(tile)
+        var tile_col := VBoxContainer.new()
+        tile_col.alignment = BoxContainer.ALIGNMENT_CENTER
+        tile_col.add_theme_constant_override("separation", 5)
+        tile.add_child(tile_col)
+        var art := Label.new()
+        art.text = item[2]
+        art.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+        art.add_theme_font_size_override("font_size", 34)
+        art.add_theme_color_override("font_color", ACCENT)
+        tile_col.add_child(art)
+        var name := Label.new()
+        name.text = item[0]
+        name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+        name.add_theme_color_override("font_color", ACCENT)
+        name.add_theme_font_size_override("font_size", 17)
+        tile_col.add_child(name)
+        var desc := Label.new()
+        desc.text = item[1]
+        desc.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+        desc.add_theme_color_override("font_color", TEXT)
+        tile_col.add_child(desc)
+
+    var start := _make_button("شروع بازی", _show_country_selection, 56)
+    start.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    layout.add_child(start)
+    var row := HBoxContainer.new()
+    row.add_theme_constant_override("separation", 8)
+    layout.add_child(row)
+    for caption in ["تنظیمات", "زبان: فارسی", "درباره ما"]:
+        var b := Button.new()
+        b.text = caption
+        b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+        b.custom_minimum_size.y = 44
+        if caption == "تنظیمات":
+            b.pressed.connect(_show_settings)
+        elif caption == "زبان: فارسی":
+            b.pressed.connect(_show_language)
+        else:
+            b.pressed.connect(_show_about)
+        row.add_child(b)
     var version := Label.new()
-    version.text = "نسخهٔ آزمایشی ۰.۲"
+    version.text = "نسخه آزمایشی ۰.۳"
     version.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-    version.add_theme_color_override("font_color", Color("#aab7c4"))
-    col.add_child(version)
+    version.add_theme_color_override("font_color", ACCENT)
+    layout.add_child(version)
 
 func _show_settings() -> void:
     var dialog := AcceptDialog.new()
@@ -225,88 +280,83 @@ func _build_game_screen() -> void:
     _clear_screen()
     var root := VBoxContainer.new()
     root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-    root.add_theme_constant_override("separation", 8)
+    root.add_theme_constant_override("separation", 5)
+    root.add_theme_constant_override("margin_left", 6)
+    root.add_theme_constant_override("margin_right", 6)
+    root.add_theme_constant_override("margin_top", 5)
+    root.add_theme_constant_override("margin_bottom", 5)
     screen_root.add_child(root)
 
     var header := PanelContainer.new()
     header.add_theme_stylebox_override("panel", _style(PANEL, 10))
     root.add_child(header)
     var header_row := HBoxContainer.new()
+    header_row.add_theme_constant_override("separation", 12)
     header.add_child(header_row)
     var title := Label.new()
     title.text = "WORLD EMPIRE"
     title.add_theme_color_override("font_color", ACCENT)
-    title.add_theme_font_size_override("font_size", 20)
+    title.add_theme_font_size_override("font_size", 18)
     header_row.add_child(title)
     header_row.add_spacer(false)
     day_label = Label.new()
     header_row.add_child(day_label)
     treasury_label = Label.new()
     header_row.add_child(treasury_label)
+    var next_btn := Button.new()
+    next_btn.text = "پایان روز"
+    next_btn.pressed.connect(_next_day)
+    header_row.add_child(next_btn)
     _refresh_header()
 
-    var body := HBoxContainer.new()
-    body.size_flags_vertical = Control.SIZE_EXPAND_FILL
-    body.add_theme_constant_override("separation", 8)
-    root.add_child(body)
-
-    var side := PanelContainer.new()
-    side.custom_minimum_size.x = 205
-    side.add_theme_stylebox_override("panel", _style(PANEL, 10))
-    body.add_child(side)
-    var side_col := VBoxContainer.new()
-    side_col.add_theme_constant_override("separation", 8)
-    side.add_child(side_col)
-    var profile_title := Label.new()
-    profile_title.text = "کشور شما: " + selected_country_fa
-    profile_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-    profile_title.add_theme_color_override("font_color", ACCENT)
-    side_col.add_child(profile_title)
-    info_label = Label.new()
-    info_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-    info_label.size_flags_vertical = Control.SIZE_EXPAND_FILL
-    side_col.add_child(info_label)
-    _show_country_profile()
-    var next_btn := _make_button("پایان روز", _next_day, 42)
-    next_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-    side_col.add_child(next_btn)
-    var menu_btn := _make_button("منوی اصلی", _build_menu, 42)
-    menu_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-    side_col.add_child(menu_btn)
-
-    var center := VBoxContainer.new()
-    center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-    center.size_flags_vertical = Control.SIZE_EXPAND_FILL
-    center.add_theme_constant_override("separation", 6)
-    body.add_child(center)
     var map_title := Label.new()
-    map_title.text = "نقشهٔ جهان — برای انتخاب کشور روی آن بزن"
+    map_title.text = "نقشه جهان  •  برای دیدن کشورها روی نقشه بزن"
     map_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     map_title.add_theme_color_override("font_color", ACCENT)
-    center.add_child(map_title)
+    root.add_child(map_title)
+
     var map = MAP_SCRIPT.new()
     map.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     map.size_flags_vertical = Control.SIZE_EXPAND_FILL
+    map.custom_minimum_size = Vector2(300, 260)
     map.country_clicked.connect(_on_map_country_clicked)
-    center.add_child(map)
+    root.add_child(map)
 
-    var actions := GridContainer.new()
-    actions.columns = 2
-    actions.add_theme_constant_override("h_separation", 6)
-    actions.add_theme_constant_override("v_separation", 6)
-    root.add_child(actions)
-    for section in ["دیپلماسی", "ساختمان‌ها", "رسانه جهان", "وضعیت کشور"]:
+    var selected_hint := Label.new()
+    selected_hint.name = "SelectedCountryHint"
+    selected_hint.text = "کشور انتخاب‌شده: " + selected_country_fa
+    selected_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    selected_hint.add_theme_color_override("font_color", ACCENT)
+    root.add_child(selected_hint)
+
+    var dock_panel := PanelContainer.new()
+    dock_panel.add_theme_stylebox_override("panel", _style(PANEL, 12))
+    root.add_child(dock_panel)
+    var dock_scroll := ScrollContainer.new()
+    dock_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+    dock_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+    dock_scroll.custom_minimum_size.y = 68
+    dock_panel.add_child(dock_scroll)
+    var dock := HBoxContainer.new()
+    dock.add_theme_constant_override("separation", 7)
+    dock_scroll.add_child(dock)
+    var sections := ["ساخت‌وساز", "ارتش", "اقتصاد", "دیپلماسی", "رسانه جهان", "وضعیت کشور"]
+    for section in sections:
         var b := Button.new()
         b.text = section
-        b.custom_minimum_size = Vector2(100, 42)
-        b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+        b.custom_minimum_size = Vector2(112, 48)
         b.pressed.connect(_show_section.bind(section))
-        actions.add_child(b)
+        dock.add_child(b)
+
+func _update_selected_country_hint() -> void:
+    var hint := screen_root.find_child("SelectedCountryHint", true, false)
+    if hint is Label:
+        hint.text = "کشور انتخاب‌شده: " + selected_country_fa
 
 func _on_map_country_clicked(country_name: String) -> void:
     selected_country = country_name
     selected_country_fa = _country_display(country_name)
-    _show_country_profile()
+    _update_selected_country_hint()
     _show_message("کشور انتخاب‌شده روی نقشه: " + selected_country_fa)
 
 func _refresh_header() -> void:
@@ -362,23 +412,29 @@ func _show_section(section: String) -> void:
         trade.text = "پیشنهاد توافق تجاری (هزینه ۵۰۰۰)"
         trade.pressed.connect(_trade_agreement)
         panel.add_child(trade)
-        var lower := Button.new()
-        lower.text = "کاهش روابط دیپلماتیک (-۱۰)"
-        lower.pressed.connect(_change_relations.bind(-10))
-        panel.add_child(lower)
-    elif section == "ساختمان‌ها":
-        var intro := Label.new()
-        intro.text = "زیرساخت‌های کشور را بساز."
-        panel.add_child(intro)
-        for item in [{"name":"نیروگاه", "cost":18000},{"name":"پالایشگاه نفت", "cost":25000},{"name":"کارخانه", "cost":22000},{"name":"فرودگاه", "cost":30000},{"name":"پادگان", "cost":20000}]:
-            var b := Button.new()
-            b.text = "%s — هزینه: %s" % [item.name, _persian_number(item.cost)]
-            b.pressed.connect(_buy_building.bind(item.name, item.cost))
-            panel.add_child(b)
-        var list := Label.new()
-        list.text = "ساختمان‌های فعلی: " + (", ".join(buildings) if not buildings.is_empty() else "هیچ")
-        list.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-        panel.add_child(list)
+    elif section == "ساخت‌وساز":
+        _add_building_group(panel, "زیرساخت و شهر", [
+            {"name":"پناهگاه", "cost":9000},
+            {"name":"استخراج‌گر نفت", "cost":18000},
+            {"name":"نیروگاه", "cost":18000},
+            {"name":"نیروگاه خورشیدی", "cost":16000},
+            {"name":"کارخانه", "cost":22000}
+        ])
+    elif section == "ارتش":
+        _add_building_group(panel, "تأسیسات و مراکز پشتیبانی (مدل‌سازی نمادین بازی)", [
+            {"name":"فرودگاه نظامی", "cost":30000},
+            {"name":"پادگان", "cost":20000},
+            {"name":"کارخانه تجهیزات زمینی", "cost":28000},
+            {"name":"مرکز پژوهش و فناوری", "cost":35000},
+            {"name":"مرکز موشکی نمادین", "cost":40000},
+            {"name":"مرکز انرژی هسته‌ای و پژوهش", "cost":45000}
+        ])
+    elif section == "اقتصاد":
+        _add_building_group(panel, "توسعه اقتصادی", [
+            {"name":"بازار تجاری", "cost":12000},
+            {"name":"بندر بازرگانی", "cost":24000},
+            {"name":"مرکز مالی", "cost":26000}
+        ])
     elif section == "رسانه جهان":
         for item in news_items:
             var article := Label.new()
@@ -387,9 +443,26 @@ func _show_section(section: String) -> void:
             panel.add_child(article)
     else:
         var status := Label.new()
-        status.text = "ثبات داخلی: ۷۲ از ۱۰۰\nآمادگی ملی: ۶۰ از ۱۰۰\nاین بخش شاخص‌های کلی کشور را نمایش می‌دهد."
+        status.text = "ثبات داخلی: ۷۲ از ۱۰۰\nآمادگی ملی: ۶۰ از ۱۰۰\nساختمان‌های ثبت‌شده: %s" % _persian_number(buildings.size())
         status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
         panel.add_child(status)
+
+func _add_building_group(panel: VBoxContainer, heading: String, items: Array) -> void:
+    var intro := Label.new()
+    intro.text = heading
+    intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    intro.add_theme_color_override("font_color", ACCENT)
+    panel.add_child(intro)
+    for item in items:
+        var b := Button.new()
+        b.text = "%s  •  هزینه: %s" % [item.name, _persian_number(item.cost)]
+        b.custom_minimum_size.y = 44
+        b.pressed.connect(_buy_building.bind(item.name, item.cost))
+        panel.add_child(b)
+    var list := Label.new()
+    list.text = "ساختمان‌های ساخته‌شده: " + (", ".join(buildings) if not buildings.is_empty() else "هنوز موردی ساخته نشده")
+    list.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    panel.add_child(list)
 
 func _change_relations(amount: int) -> void:
     relations = clampi(relations + amount, 0, 100)
