@@ -439,15 +439,23 @@ func _build_game_screen() -> void:
     dock_scroll.custom_minimum_size.y = 68
     dock_panel.add_child(dock_scroll)
     var dock := HBoxContainer.new()
-    dock.add_theme_constant_override("separation", 7)
+    dock.add_theme_constant_override("separation", 8)
+    dock.alignment = BoxContainer.ALIGNMENT_CENTER
     dock_scroll.add_child(dock)
-    var sections := ["شهر", "ارتش", "اقتصاد", "دیپلماسی", "وضعیت کشور"]
-    for section in sections:
-        var b := Button.new()
-        b.text = section
-        b.custom_minimum_size = Vector2(112, 48)
-        b.pressed.connect(_show_section.bind(section))
-        dock.add_child(b)
+    var sections := [
+        ["شهر", "⌂"],
+        ["ارتش", "⬡"],
+        ["اقتصاد", "◈"],
+        ["دیپلماسی", "◇"],
+        ["وضعیت کشور", "▤"]
+    ]
+    for item in sections:
+        var tile := Button.new()
+        tile.text = item[1] + "\n" + item[0]
+        tile.custom_minimum_size = Vector2(104, 60)
+        tile.add_theme_font_size_override("font_size", 13)
+        tile.pressed.connect(_show_section.bind(item[0]))
+        dock.add_child(tile)
 
     var drawer := PanelContainer.new()
     drawer.name = "MediaDrawer"
