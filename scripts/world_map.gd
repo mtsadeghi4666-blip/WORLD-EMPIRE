@@ -17,10 +17,10 @@ func _ready() -> void:
 
 func _draw() -> void:
     var rect := Rect2(Vector2.ZERO, size)
-    draw_rect(rect, Color("#102b3a"), true)
+    draw_rect(rect, Color("#0b1420"), true)
     for i in range(1, 6):
         var x := size.x * float(i) / 6.0
-        draw_line(Vector2(x, 0), Vector2(x, size.y), Color("#315060"), 1.0)
+        draw_line(Vector2(x, 0), Vector2(x, size.y), Color("#172536"), 1.0)
     for i in range(1, 4):
         var y := size.y * float(i) / 4.0
         draw_line(Vector2(0, y), Vector2(size.x, y), Color("#315060"), 1.0)
@@ -39,12 +39,11 @@ func _draw() -> void:
             var points := _project_ring(polygon[0])
             if points.size() >= 3:
                 var country_name: String = str(feature.get("properties", {}).get("name", ""))
-                var tint := float(abs(country_name.hash()) % 12) / 100.0
-                var fill := Color(0.30 + tint, 0.48 + tint, 0.48 + tint, 1.0)
+                var fill := Color("#d9ad52")
                 draw_colored_polygon(points, fill)
                 var outline := points.duplicate()
                 outline.append(points[0])
-                draw_polyline(outline, Color("#172b35"), 1.0, true)
+                draw_polyline(outline, Color("#0b1420"), 1.15, true)
 
 func _project_ring(ring: Array) -> PackedVector2Array:
     var points := PackedVector2Array()
