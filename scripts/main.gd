@@ -58,8 +58,27 @@ func _clear_screen() -> void:
     if is_instance_valid(screen_root):
         screen_root.queue_free()
     screen_root = Control.new()
+    screen_root.theme = _make_theme()
     screen_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     add_child(screen_root)
+
+func _make_theme() -> Theme:
+    var theme := Theme.new()
+    theme.set_color("font_color", "Label", TEXT)
+    theme.set_color("font_color", "Button", ACCENT)
+    theme.set_color("font_hover_color", "Button", BACKGROUND)
+    theme.set_color("font_pressed_color", "Button", BACKGROUND)
+    theme.set_font_size("font_size", "Button", 15)
+    theme.set_font_size("font_size", "Label", 15)
+    var normal := _style(PANEL, 10)
+    var hover := _style(ACCENT, 10)
+    var pressed := _style(ACCENT.darkened(0.12), 10)
+    theme.set_stylebox("normal", "Button", normal)
+    theme.set_stylebox("hover", "Button", hover)
+    theme.set_stylebox("pressed", "Button", pressed)
+    theme.set_stylebox("focus", "Button", normal)
+    theme.set_stylebox("disabled", "Button", normal)
+    return theme
 
 func _style(color: Color, radius: int = 14) -> StyleBoxFlat:
     var s := StyleBoxFlat.new()
