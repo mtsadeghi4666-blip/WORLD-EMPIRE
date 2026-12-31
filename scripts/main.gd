@@ -24,6 +24,7 @@ var info_label: Label
 var treasury_label: Label
 var day_label: Label
 var screen_root: Control
+var world_map_control: Control
 
 var country_data := {
     "Iran":{"fa":"ایران","capital":"تهران","area":"۱٬۶۴۸٬۱۹۵ کیلومتر مربع","leader":"نیازمند تعیین تاریخ شروع"},
@@ -414,6 +415,8 @@ func _build_game_screen() -> void:
     map_margin.add_theme_constant_override("margin_bottom", 7)
     map_frame.add_child(map_margin)
     var map = MAP_SCRIPT.new()
+    world_map_control = map
+    map.set_selected_country(selected_country)
     map.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     map.size_flags_vertical = Control.SIZE_EXPAND_FILL
     map.custom_minimum_size = Vector2(300, 260)
@@ -501,6 +504,8 @@ func _update_selected_country_hint() -> void:
 func _on_map_country_clicked(country_name: String) -> void:
     selected_country = country_name
     selected_country_fa = _country_display(country_name)
+    if is_instance_valid(world_map_control):
+        world_map_control.set_selected_country(country_name)
     _update_selected_country_hint()
     _show_message("کشور انتخاب‌شده روی نقشه: " + selected_country_fa)
 
