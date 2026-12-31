@@ -383,12 +383,23 @@ func _build_game_screen() -> void:
     map_title.add_theme_color_override("font_color", ACCENT)
     root.add_child(map_title)
 
+    var map_frame := PanelContainer.new()
+    map_frame.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    map_frame.size_flags_vertical = Control.SIZE_EXPAND_FILL
+    map_frame.add_theme_stylebox_override("panel", _style(PANEL, 14))
+    root.add_child(map_frame)
+    var map_margin := MarginContainer.new()
+    map_margin.add_theme_constant_override("margin_left", 7)
+    map_margin.add_theme_constant_override("margin_right", 7)
+    map_margin.add_theme_constant_override("margin_top", 7)
+    map_margin.add_theme_constant_override("margin_bottom", 7)
+    map_frame.add_child(map_margin)
     var map = MAP_SCRIPT.new()
     map.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     map.size_flags_vertical = Control.SIZE_EXPAND_FILL
     map.custom_minimum_size = Vector2(300, 260)
     map.country_clicked.connect(_on_map_country_clicked)
-    root.add_child(map)
+    map_margin.add_child(map)
 
     var selected_hint := Label.new()
     selected_hint.name = "SelectedCountryHint"
@@ -408,7 +419,7 @@ func _build_game_screen() -> void:
     var dock := HBoxContainer.new()
     dock.add_theme_constant_override("separation", 7)
     dock_scroll.add_child(dock)
-    var sections := ["ساخت‌وساز", "ارتش", "اقتصاد", "دیپلماسی", "وضعیت کشور"]
+    var sections := ["شهر", "ارتش", "اقتصاد", "دیپلماسی", "وضعیت کشور"]
     for section in sections:
         var b := Button.new()
         b.text = section
@@ -527,8 +538,8 @@ func _show_section(section: String) -> void:
         trade.text = "پیشنهاد توافق تجاری (هزینه ۵۰۰۰)"
         trade.pressed.connect(_trade_agreement)
         panel.add_child(trade)
-    elif section == "ساخت‌وساز":
-        _add_building_group(panel, "زیرساخت و شهر", [
+    elif section == "شهر":
+        _add_building_group(panel, "ساخت و توسعه شهر", [
             {"name":"پناهگاه", "cost":9000},
             {"name":"استخراج‌گر نفت", "cost":18000},
             {"name":"نیروگاه", "cost":18000},
@@ -541,7 +552,8 @@ func _show_section(section: String) -> void:
             {"name":"پادگان", "cost":20000},
             {"name":"کارخانه تجهیزات زمینی", "cost":28000},
             {"name":"مرکز پژوهش و فناوری", "cost":35000},
-            {"name":"مرکز موشکی نمادین", "cost":40000},
+            {"name":"مرکز پشتیبانی و نگهداری", "cost":24000},
+            {"name":"مرکز امداد و درمان", "cost":18000},
             {"name":"مرکز انرژی هسته‌ای و پژوهش", "cost":45000}
         ])
     elif section == "اقتصاد":
