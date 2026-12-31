@@ -134,6 +134,15 @@ func _build_menu() -> void:
     bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     screen_root.add_child(bg)
 
+    var artwork := TextureRect.new()
+    artwork.texture = load("res://assets/menu_background.svg")
+    artwork.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    artwork.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+    artwork.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+    artwork.modulate = Color(0.82, 0.84, 0.88, 0.82)
+    artwork.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    screen_root.add_child(artwork)
+
     var layout := VBoxContainer.new()
     layout.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     layout.add_theme_constant_override("separation", 10)
@@ -146,11 +155,14 @@ func _build_menu() -> void:
     var title := Label.new()
     title.text = "WORLD EMPIRE"
     title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-    title.add_theme_font_size_override("font_size", 34)
-    title.add_theme_color_override("font_color", ACCENT)
+    title.add_theme_font_size_override("font_size", 42)
+    title.add_theme_color_override("font_color", Color("#f3d17b"))
+    title.add_theme_color_override("font_shadow_color", Color("#02060b"))
+    title.add_theme_constant_override("shadow_offset_x", 3)
+    title.add_theme_constant_override("shadow_offset_y", 4)
     layout.add_child(title)
     var subtitle := Label.new()
-    subtitle.text = "امپراتوری جهان  •  سرنوشت کشورها در دستان تو"
+    subtitle.text = "امپراتوری جهان  •  مدیریت کشورها و سرنوشت جهان"
     subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     subtitle.add_theme_color_override("font_color", TEXT)
     layout.add_child(subtitle)
