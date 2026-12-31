@@ -43,23 +43,29 @@ jobs:
           export/android/debug_keystore_user = "androiddebugkey"
           export/android/debug_keystore_pass = "android"
           EOF
-          echo "Installed Android platforms:"
-          ls -la "$ANDROID_HOME/platforms"
-          echo "Installed Android build tools:"
-          ls -la "$ANDROID_HOME/build-tools"
-          echo "Godot export templates:"
-          ls -lh "$HOME/.local/share/godot/export_templates/4.3.stable"
 
       - name: Import project
         run: godot --headless --editor --path . --quit
 
       - name: Export debug APK
+        shell: bash
         run: |
+          set -o pipefail
           mkdir -p build
           godot --headless --verbose --path . --export-debug "Android" build/WORLD_EMPIRE-debug.apk 2>&1 | tee build/export.log
           test -s build/WORLD_EMPIRE-debug.apk
 
+      - name: Upload build diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: WORLD-EMPIRE-build-diagnostics
+          path: build/export.log
+          if-no-files-found: warn
+          retention-days: 7
+
       - name: Upload APK
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: WORLD-EMPIRE-debug-apk
